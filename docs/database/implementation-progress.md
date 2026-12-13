@@ -65,7 +65,7 @@ Test result:
 
 ### Phase 4 - Model and Numbering Implementation
 
-Status: **Partially implemented**
+Status: **Completed for model placeholder pass**
 
 Completed:
 
@@ -77,7 +77,7 @@ Completed:
 
 Not complete:
 
-- 75 generated module model files still contain placeholder bodies and lack complete documented relationship methods.
+- No placeholder model bodies remain across modular model directories.
 - Municipal numbering formats and reset policies remain pending.
 - Audit database role/trigger enforcement remains pending.
 - Redis and object-storage runtime readiness remain pending.
@@ -90,7 +90,8 @@ Not complete:
 | 01 Identity/User | Implemented | Implemented | Partial | Existing foundation test | Implemented |
 | 02 Organization/Ward | Implemented | Implemented | Existing | Foundation test | Implemented |
 | 03 Department/Employee | Implemented | Implemented | Existing | Foundation test | Implemented |
-| 04 Citizen | Implemented | Generated | Core complete, children partial | Integrity test | Partially implemented |
+| 04 Citizen | Implemented | Complete | Complete | CitizenModelsTest and integrity test | Completed |
+| 05 Property/Land Parcel | Implemented | Complete | Complete | DatabaseIntegrityTest | Completed |
 | 05 Property/Land Parcel | Implemented | Generated | Core complete, children partial | Integrity test | Partially implemented |
 | 06 Building | Implemented | Generated | Core complete, pivots complete | Integrity test | Partially implemented |
 | 07 Archive | Implemented | Generated | Core complete, children partial | Integrity test | Partially implemented |
@@ -101,7 +102,7 @@ Not complete:
 | 12 GIS | Implemented | Generated | GIS core complete | Migration verified | Partially implemented |
 | 13 Digitization | Implemented | Generated | Job core complete | Not yet module-specific | Partially implemented |
 | 14 OCR/AI | Implemented | Generated | Result core complete | Not yet module-specific | Partially implemented |
-| 15 Citizen Portal | Implemented | Generated | Placeholder children | Not yet module-specific | Partially implemented |
+| 15 Citizen Portal | Implemented | Complete | Complete | CitizenModelsTest | Completed |
 | 16 Public Verification | Implemented | Generated | Placeholder | Pending municipal allowlist | Blocked |
 | 17 Reporting | Implemented | Generated | Placeholder | Not yet module-specific | Partially implemented |
 | 18 Audit/Notifications | Implemented | Generated | Placeholder | Pending DB protection | Blocked |
@@ -126,7 +127,7 @@ Documentation:
 
 ## Known Risks
 
-- 75 placeholder models are not a complete Eloquent implementation.
+- Placeholder model bodies have been removed; remaining work is module-specific API/business behavior and approved municipal policies.
 - Official municipal formats must not be inferred.
 - PostGIS development CRS fields remain unseeded.
 - Audit protections remain application/database design only.

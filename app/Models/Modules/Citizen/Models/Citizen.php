@@ -12,6 +12,14 @@ class Citizen extends BaseUuidModel
 {
     use SoftDeletes;
 
+    protected function casts(): array
+    {
+        return [
+            'date_of_birth' => 'date',
+            'deleted_at' => 'datetime',
+        ];
+    }
+
     public function status(): BelongsTo
     {
         return $this->belongsTo(CitizenStatus::class, 'status_id');
@@ -40,5 +48,20 @@ class Citizen extends BaseUuidModel
     public function documents(): HasMany
     {
         return $this->hasMany(CitizenDocument::class);
+    }
+
+    public function portalPreference(): HasOne
+    {
+        return $this->hasOne(CitizenPortalPreference::class);
+    }
+
+    public function portalDrafts(): HasMany
+    {
+        return $this->hasMany(CitizenPortalDraft::class);
+    }
+
+    public function portalAccessLogs(): HasMany
+    {
+        return $this->hasMany(CitizenPortalAccessLog::class);
     }
 }

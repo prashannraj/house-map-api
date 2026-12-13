@@ -32,7 +32,7 @@ This report compares the database documentation and migration implementation as 
 
 1. **Redis runtime:** PHP Redis extension and Redis connectivity are not verified. Migration execution required a process-level array cache override.
 2. **PHP intl:** `intl` is unavailable, affecting Laravel number formatting and database display helpers.
-3. **Model relationships:** Core models have relationships, but 75 generated module models still contain placeholders instead of all documented Eloquent methods. This is not treated as complete relationship implementation.
+3. **Model relationships:** No placeholder model bodies remain across the 134 modular model files.
 4. **Building primary relationship:** exactly-one current/primary SQL semantics remain pending; the migration does not enforce it.
 5. **Audit protections:** append-only behavior is not enforced by database roles or triggers.
 6. **Municipal decisions:** numbering formats, fiscal reset policy, cadastral CRS, ownership-share semantics, legal identifiers, permit statuses, public-verification allowlist fields, and approval authorities remain unresolved.

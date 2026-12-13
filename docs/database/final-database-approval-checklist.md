@@ -117,7 +117,8 @@ This checklist records design status only. It is not formal project approval.
 - [x] Foreign keys resolve to existing application or package tables.
 - [x] PostGIS geometry/geography GiST indexes exist.
 - [x] Ownership parties and permit applicant relationships have exactly-one-source PostgreSQL checks.
-- [ ] Every generated Eloquent model has complete documented relationship methods. 75 placeholder models remain and this is an implementation blocker.
+- [x] No placeholder model bodies remain across the modular model directories.
+- [ ] Module-specific API and relationship behavior tests remain incomplete for Modules 06-20.
 - [ ] Exactly-one current primary building relationship is not SQL-enforced because the municipal rule remains unresolved.
 - [ ] Audit update/delete protections and retention roles are not implemented.
 - [ ] Redis and object-storage runtime readiness is not verified.

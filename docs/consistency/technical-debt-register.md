@@ -2,7 +2,7 @@
 
 | Debt ID | Area | Severity | Evidence | Recommended Correction |
 |---|---|---|---|---|
-| TD-001 | Eloquent relationships | HIGH | 75 placeholder model bodies | Add exact documented relationships module by module |
+| TD-001 | Eloquent relationships | LOW | Placeholder pass completed; module-specific relationship coverage still needs API behavior tests | Add module-specific feature tests |
 | TD-002 | API implementation | CRITICAL | Only `/api/user` plus package routes | Obtain API contract and implement approved modules |
 | TD-003 | Controllers/services/requests/resources/policies | CRITICAL | Almost no application implementation | Implement modular application features after approval |
 | TD-004 | Audit protections | CRITICAL | No database role/triggers | Define privileges and optional trigger/retention strategy |

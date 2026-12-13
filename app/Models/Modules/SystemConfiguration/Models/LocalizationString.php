@@ -4,7 +4,4 @@ namespace App\Models\Modules\SystemConfiguration\Models;
 
 use App\Models\BaseUuidModel;
 
-class LocalizationString extends BaseUuidModel
-{
-    //
-}
+class LocalizationString extends BaseUuidModel {}

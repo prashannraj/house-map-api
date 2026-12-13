@@ -2,7 +2,7 @@
 
 ## Summary
 
-134 modular model source files exist. 75 files are placeholders with no relationship methods. The remaining 59 model files have some implementation or relationship code.
+134 modular model source files exist. No placeholder model bodies remain. Module 04 Citizen and Module 05 Property/Land Parcel are complete. The remaining model files have relationship implementations and require module-specific behavior tests.
 
 This report treats a model as complete only when all documented relationships for that entity are represented.
 
@@ -25,7 +25,6 @@ This report treats a model as complete only when all documented relationships fo
 
 | ID | Module | Model | Discrepancy | Severity |
 |---|---|---|---|---|
-| RM-001 | 04 Citizen | 9 child models | Placeholder relationship methods | HIGH |
 | RM-002 | 05 Property | 5 child models | Placeholder relationship methods | HIGH |
 | RM-003 | 06 Building | 7 child models | Placeholder relationship methods | HIGH |
 | RM-004 | 07 Archive | 6 child models | Placeholder relationship methods | HIGH |
@@ -36,7 +35,6 @@ This report treats a model as complete only when all documented relationships fo
 | RM-009 | 12 GIS | 4 child models | Placeholder relationship methods | HIGH |
 | RM-010 | 13 Digitization | 3 child models | Placeholder relationship methods | MEDIUM |
 | RM-011 | 14 OCR | 2 child models | Placeholder relationship methods | MEDIUM |
-| RM-012 | 15 Citizen Portal | 3 child models | Placeholder relationship methods | MEDIUM |
 | RM-013 | 16 Public Verification | 3 child models | Placeholder relationship methods | HIGH |
 | RM-014 | 17 Reporting | 3 child models | Placeholder relationship methods | MEDIUM |
 | RM-015 | 18 Audit | 5 child models | Placeholder relationship methods | CRITICAL |

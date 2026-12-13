@@ -19,11 +19,15 @@ use App\Models\Modules\Property\Models\LandParcel;
 use App\Models\Modules\Property\Models\OwnershipParty;
 use App\Models\Modules\Property\Models\Property;
 use App\Models\Modules\Property\Models\PropertyParcelRelationship;
+use App\Models\Modules\PublicVerification\Models\PublicVerificationAllowlist;
+use App\Models\Modules\PublicVerification\Models\PublicVerificationToken;
 use App\Models\Modules\SystemConfiguration\Models\NumberingConfiguration;
 use App\Models\Modules\SystemConfiguration\Models\ReferenceSequence;
+use App\Services\PublicVerificationService;
 use App\Services\ReferenceNumberAllocator;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -193,6 +197,58 @@ class DatabaseIntegrityTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
 
         $allocator->allocate('test_category', '', '2026');
+    }
+
+    public function test_audit_logs_reject_updates_and_deletes_on_postgresql(): void
+    {
+        if (config('database.default') !== 'pgsql') {
+            $this->markTestSkipped('Append-only trigger is PostgreSQL-specific.');
+        }
+
+        $id = (string) Str::uuid7();
+        DB::table('audit_logs')->insert([
+            'id' => $id,
+            'entity_type' => 'Test',
+            'entity_id' => (string) Str::uuid7(),
+            'action' => 'create',
+            'occurred_at' => now(),
+            'created_at' => now(),
+        ]);
+
+        try {
+            DB::table('audit_logs')->where('id', $id)->update(['action' => 'changed']);
+            $this->fail('Audit log update was not rejected.');
+        } catch (QueryException) {
+            $this->assertTrue(true);
+        }
+    }
+
+    public function test_public_verification_accepts_an_active_allowlisted_token(): void
+    {
+        $municipality = $this->createMunicipality();
+        $allowlist = PublicVerificationAllowlist::create([
+            'subject_type' => 'building_permit_application',
+            'subject_id' => Str::uuid7(),
+            'allowed_fields' => ['permit_number', 'status'],
+            'municipality_id' => $municipality->id,
+            'effective_from' => now(),
+        ]);
+        $rawToken = 'test-public-verification-token-'.Str::random(32);
+        $token = PublicVerificationToken::create([
+            'token_hash' => hash('sha256', $rawToken),
+            'subject_type' => $allowlist->subject_type,
+            'subject_id' => $allowlist->subject_id,
+            'allowlist_id' => $allowlist->id,
+        ]);
+
+        $result = app(PublicVerificationService::class)->verify($rawToken, '127.0.0.1');
+
+        $this->assertSame('building_permit_application', $result['subject_type']);
+        $this->assertSame(['permit_number', 'status'], $result['allowed_fields']);
+        $this->assertDatabaseHas('public_verification_access_logs', [
+            'token_id' => $token->id,
+            'outcome' => 'verified',
+        ]);
     }
 
     private function createMunicipality(): Municipality

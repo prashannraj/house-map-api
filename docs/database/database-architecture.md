@@ -130,7 +130,7 @@ app/Modules/
 
 - **Implemented:** Modules 01-20 database migrations exist and ran successfully in the disposable development PostgreSQL database.
 - **Implemented:** UUID business keys, explicit ownership parties, historical pivots, document/archive versions, and PostGIS spatial foundations.
-- **Partially implemented:** Eloquent models and relationship methods; 75 placeholder models remain.
+- **Partially implemented:** Eloquent models and relationship methods; 66 placeholder models remain after Module 04 Citizen completion.
 - **Tested:** 9 PHPUnit tests and 25 assertions execute successfully for foundation and database integrity behavior.
 - **Pending:** Municipal reference formats, CRS, ownership-share rules, permit classifications, public-verification allowlist, and audit retention.
 - **Blocked:** Audit enforcement, public-verification behavior, Redis/object-storage runtime, and incomplete module relationship coverage.
