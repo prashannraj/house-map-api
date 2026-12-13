@@ -27,30 +27,30 @@ erDiagram
 
 ```mermaid
 erDiagram
-  CITIZENS ||--o| OWNERSHIP_PARTIES : owns
-  ORGANIZATIONS ||--o| OWNERSHIP_PARTIES : owns
-  OWNERSHIP_PARTIES ||--|{ PROPERTY_OWNER_RELATIONSHIPS : participates
-  PROPERTIES ||--|{ PROPERTY_OWNER_RELATIONSHIPS : has
-  PROPERTIES ||--|{ PROPERTY_PARCEL_RELATIONSHIPS : includes
-  LAND_PARCELS ||--|{ PROPERTY_PARCEL_RELATIONSHIPS : belongs
+  CITIZENS o|--o| OWNERSHIP_PARTIES : may-own
+  LEGAL_ENTITIES o|--o| OWNERSHIP_PARTIES : may-own
+  OWNERSHIP_PARTIES ||--o{ PROPERTY_OWNER_RELATIONSHIPS : participates
+  PROPERTIES ||--o{ PROPERTY_OWNER_RELATIONSHIPS : has
+  PROPERTIES ||--o{ PROPERTY_PARCEL_RELATIONSHIPS : includes
+  LAND_PARCELS ||--o{ PROPERTY_PARCEL_RELATIONSHIPS : belongs
 ```
 
-An ownership party has exactly one of `citizen_id` or `organization_id`. The relationship entity carries effective dates and ownership share.
+An ownership party has exactly one of `citizen_id` or `legal_entity_id`. `organizations` is never an ownership party source. The relationship entity carries effective dates and ownership share.
 
 ## Property, Building, and Archive
 
 ```mermaid
 erDiagram
-  PROPERTIES ||--|{ BUILDING_PROPERTY_RELATIONSHIPS : contains
-  BUILDINGS ||--|{ BUILDING_PROPERTY_RELATIONSHIPS : relates
+  PROPERTIES ||--o{ BUILDING_PROPERTY_RELATIONSHIPS : contains
+  BUILDINGS ||--o{ BUILDING_PROPERTY_RELATIONSHIPS : relates
   BUILDINGS ||--|{ BUILDING_FLOORS : contains
   BUILDINGS ||--|{ BUILDING_UNITS : contains
   HOUSE_MAP_ARCHIVES ||--|{ ARCHIVE_VERSIONS : has
   HOUSE_MAP_ARCHIVES ||--|{ ARCHIVE_REFERENCES : has
-  HOUSE_MAP_ARCHIVES ||--|{ ARCHIVE_PROPERTY_RELATIONSHIPS : relates
-  PROPERTIES ||--|{ ARCHIVE_PROPERTY_RELATIONSHIPS : has
-  HOUSE_MAP_ARCHIVES ||--|{ ARCHIVE_BUILDING_RELATIONSHIPS : relates
-  BUILDINGS ||--|{ ARCHIVE_BUILDING_RELATIONSHIPS : has
+  HOUSE_MAP_ARCHIVES ||--o{ ARCHIVE_PROPERTY_RELATIONSHIPS : relates
+  PROPERTIES ||--o{ ARCHIVE_PROPERTY_RELATIONSHIPS : has
+  HOUSE_MAP_ARCHIVES ||--o{ ARCHIVE_BUILDING_RELATIONSHIPS : relates
+  BUILDINGS ||--o{ ARCHIVE_BUILDING_RELATIONSHIPS : has
 ```
 
 The building-property and archive-property/archive-building relationships are historical pivots. Direct property/building foreign keys are not duplicated on their archive roots.
@@ -80,11 +80,15 @@ erDiagram
 
 ```mermaid
 erDiagram
-  CITIZENS ||--|{ BUILDING_PERMIT_APPLICATIONS : submits
-  PROPERTIES ||--|{ BUILDING_PERMIT_APPLICATIONS : concerns
+  CITIZENS o|--o{ BUILDING_PERMIT_APPLICATIONS : submits
+  LEGAL_ENTITIES o|--o{ BUILDING_PERMIT_APPLICATIONS : submits
+  PROPERTIES ||--o{ BUILDING_PERMIT_APPLICATIONS : concerns
   BUILDINGS o|--o{ BUILDING_PERMIT_APPLICATIONS : concerns
   BUILDING_PERMIT_APPLICATIONS ||--|{ PERMIT_SUBMISSION_HISTORIES : records
   BUILDING_PERMIT_APPLICATIONS ||--|{ PERMIT_DECISIONS : decides
+  BUILDING_PERMIT_APPLICATIONS ||--o{ PERMIT_APPLICANT_RELATIONSHIPS : has
+  CITIZENS o|--o{ PERMIT_APPLICANT_RELATIONSHIPS : represented
+  LEGAL_ENTITIES o|--o{ PERMIT_APPLICANT_RELATIONSHIPS : represented
   BUILDING_PERMIT_APPLICATIONS ||--|{ TECHNICAL_REVIEWS : reviewed
   TECHNICAL_REVIEWS ||--|{ REVIEW_ASSIGNMENTS : assigned
   USERS ||--|{ REVIEW_ASSIGNMENTS : acts_as
@@ -95,6 +99,29 @@ erDiagram
   WORKFLOW_INSTANCES ||--|{ WORKFLOW_ACTIONS : executes
   WORKFLOW_INSTANCES ||--|{ WORKFLOW_HISTORIES : records
 ```
+
+## Digitization, OCR, Citizen Portal, and Public Verification
+
+```mermaid
+erDiagram
+  HOUSE_MAP_ARCHIVES ||--o{ ARCHIVE_VERSIONS : has
+  DIGITIZATION_BATCHES ||--|{ DIGITIZATION_JOBS : contains
+  DIGITIZATION_JOBS o|--o| HOUSE_MAP_ARCHIVES : creates
+  DIGITIZATION_JOBS o|--o| ARCHIVE_VERSIONS : creates
+  DIGITIZATION_JOBS ||--o{ DIGITIZATION_SOURCE_MAPPINGS : maps
+  DIGITIZATION_JOBS ||--o{ DIGITIZATION_ERRORS : reports
+  DOCUMENT_VERSIONS ||--o{ OCR_JOBS : processed_by
+  OCR_JOBS ||--o{ OCR_RESULTS : produces
+  OCR_RESULTS ||--o{ OCR_EXTRACTED_FIELDS : contains
+  OCR_RESULTS ||--o{ OCR_HUMAN_REVIEWS : reviewed_by
+  CITIZENS o|--o| CITIZEN_PORTAL_PREFERENCES : configures
+  CITIZENS ||--o{ CITIZEN_PORTAL_DRAFTS : saves
+  CITIZENS o|--o{ CITIZEN_PORTAL_ACCESS_LOGS : produces
+  PUBLIC_VERIFICATION_ALLOWLISTS ||--o{ PUBLIC_VERIFICATION_TOKENS : issues
+  PUBLIC_VERIFICATION_TOKENS o|--o{ PUBLIC_VERIFICATION_ACCESS_LOGS : records
+```
+
+These relationships are summarized; explicit foreign keys and effective-date rules remain in the entity inventory.
 
 ## GIS
 
@@ -115,10 +142,15 @@ erDiagram
 erDiagram
   AUDIT_EVENTS ||--|{ AUDIT_LOGS : categorizes
   USERS o|--o{ AUDIT_LOGS : acts
+  REPORT_DEFINITIONS ||--o{ REPORT_RUNS : executes
+  USERS ||--o{ REPORT_RUNS : requests
+  REPORT_RUNS ||--o{ REPORT_ARTIFACTS : produces
   NOTIFICATION_TEMPLATES ||--|{ NOTIFICATION_RECIPIENTS : renders
   NOTIFICATION_RECIPIENTS ||--|{ NOTIFICATION_DELIVERIES : sends
   EXTERNAL_SYSTEMS ||--|{ API_CLIENTS : has
   API_CLIENTS ||--|{ API_ACCESS_LOGS : generates
   EXTERNAL_SYSTEMS ||--|{ WEBHOOK_ENDPOINTS : has
   WEBHOOK_ENDPOINTS ||--|{ WEBHOOK_DELIVERIES : delivers
+  EXTERNAL_SYSTEMS ||--o{ INTEGRATION_SYNC_RUNS : synchronizes
+  NUMBERING_CONFIGURATIONS ||--|{ REFERENCE_SEQUENCES : allocates
 ```

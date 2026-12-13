@@ -9,6 +9,8 @@
 - Redis is configured for cache and queues, but Redis runtime verification is required separately. The absence of `redis-cli` on the Windows `PATH` is not proof that Redis is unavailable.
 - `.env.example` contains SQLite defaults, while the active `.env` uses PostgreSQL.
 - Existing package installations include Sanctum, Spatie Permission, Spatie Activitylog, AWS S3 Flysystem, and Maatwebsite Excel.
+- Actual tracked source migrations and models use UUID `users`, UUID package pivots, and UUIDv7 generation in Phase 3 application records.
+- `migrate:status` cannot confirm live deployment because the configured PostgreSQL database reports that the migration table is absent.
 - Package migration tracking is not confirmed to represent live database state. The absence of migration records does not prove that the database is empty or that tables do not exist.
 - The repository currently contains Phase 3 source migrations/models that use UUID primary keys for the `users` table and business entities. These source changes are not evidence of formal architecture approval or successful live database deployment.
 
@@ -45,13 +47,13 @@ Costs and risks:
 - Every future user foreign key must explicitly choose the bigint or UUID type.
 - Mixed IDs are manageable but require strict model/migration conventions.
 
-### Recommended Strategy
+### Confirmed Actual Source and Recommended Strategy
 
-**Retain the existing `users` bigint primary key is recommended for the deployed application**, because existing Laravel and package integrations use it and the repository does not establish a data-free database. The absence of migration tracking records must not be interpreted as proof that data is absent.
+The repository source is internally aligned to **UUID `users`**: the base migration creates `users.id` as UUID, the Phase 3 migration uses `foreignUuid`, the Sanctum migration uses `uuidMorphs`, the Spatie migration uses UUID role/permission and model morph columns, and `User` uses `HasUuids`.
 
-Business entities remain UUID keyed. All direct user foreign keys use `foreignId('user_id')`, while package Sanctum and Spatie tables retain their package-native user/model ID types. This is the lowest-risk strategy pending live-data discovery.
+**Recommendation: retain and finish the current UUID Strategy A for source code and future migrations; do not execute or alter it as a live conversion until the target database is inspected and backed up.** This is not a recommendation to convert a live bigint database because the live database is not confirmed from migration status. If live schema inspection proves that bigint users already exist, stop and prepare a separate data-mapped, staged migration rather than running the tracked UUID migrations against it.
 
-This recommendation is pending formal approval. Any live UUID migration must be a separate, data-mapped deployment decision. The current Phase 3 source files must not be treated as an approved migration of a populated database.
+Business entities remain UUID keyed. Direct user foreign keys use `foreignUuid('user_id')` in the current source. Sanctum and Spatie pivots are UUID-compatible in the tracked package migrations. The package vendor stubs use bigint by default, so project package migrations must remain aligned to UUID and must not be recreated from vendor stubs.
 
 ## Core Architecture Decisions
 
@@ -80,7 +82,7 @@ Confirmed:
 
 Pending:
 
-- Final decision on keeping bigint `users`.
+- Live target database/user-ID verification and migration-table backup status.
 - Official numbering formats and prefixes.
 - Municipality CRS and authoritative cadastral datasets.
 - Ownership-share rules and legal entity identifier requirements.
@@ -123,3 +125,12 @@ app/Modules/
 5. Official CRS and cadastral fields remain unknown.
 6. Citizen identity and ownership data require restricted access and audit protection.
 7. Polymorphic document relationships would weaken referential integrity and are therefore excluded.
+
+## Implementation Status
+
+- **Implemented:** Modules 01-20 database migrations exist and ran successfully in the disposable development PostgreSQL database.
+- **Implemented:** UUID business keys, explicit ownership parties, historical pivots, document/archive versions, and PostGIS spatial foundations.
+- **Partially implemented:** Eloquent models and relationship methods; 75 placeholder models remain.
+- **Tested:** 9 PHPUnit tests and 25 assertions execute successfully for foundation and database integrity behavior.
+- **Pending:** Municipal reference formats, CRS, ownership-share rules, permit classifications, public-verification allowlist, and audit retention.
+- **Blocked:** Audit enforcement, public-verification behavior, Redis/object-storage runtime, and incomplete module relationship coverage.

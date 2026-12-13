@@ -4,12 +4,19 @@ No migration should be generated or executed until formal approval.
 
 ## Identity Decision Gate
 
-Before Phase 3 implementation, verify live database data and choose Strategy A or B:
+Before Phase 3 implementation, inspect the live PostgreSQL schema and migration table. The tracked source is already UUID-based:
 
-- Strategy A: staged `users` bigint-to-UUID conversion.
-- Strategy B: retain bigint `users` and use UUID business entities.
+- `users.id` is UUID.
+- Sanctum uses `uuidMorphs`.
+- Spatie permissions and morph pivots use UUID.
+- `User` and Phase 3 business models use `HasUuids`.
 
-The recommended gate result is Strategy B. Package tables must remain package-managed.
+Recommended gate:
+
+- If the live database is empty or unpopulated and its migration state is confirmed, continue with the existing UUID migrations.
+- If a live bigint `users` schema exists, stop: do not run the UUID migrations. Prepare a separate backup, schema compatibility analysis, and data-mapped staged conversion.
+
+Package tables must remain package-managed and compatible with the selected live `users` ID type.
 
 ## 1. Foundation
 
@@ -29,7 +36,8 @@ The recommended gate result is Strategy B. Package tables must remain package-ma
 ## 3. Citizen, Ownership, Property, Building
 
 1. Create citizen and citizen status tables.
-2. Create `ownership_parties`.
+2. Create `legal_entities`.
+3. Create `ownership_parties` with exactly-one-source CHECK constraints and partial unique indexes.
 3. Create `properties`, `land_parcels`, and property/parcel relationships.
 4. Create `property_owner_relationships`.
 5. Create `buildings` and `building_property_relationships`.
@@ -46,7 +54,7 @@ The recommended gate result is Strategy B. Package tables must remain package-ma
 ## 5. Permit and Workflow
 
 1. Create permit types/statuses and application roots.
-2. Create explicit applicant/property/building/document relationships.
+2. Create explicit applicant (`citizen` or `legal_entity`) /property/building/document relationships.
 3. Create submission histories and decisions.
 4. Create workflow definitions/stages/transitions/instances/actions/histories.
 5. Create technical review, assignments, findings, approval decisions, and immutable approval histories.
@@ -74,9 +82,32 @@ The recommended gate result is Strategy B. Package tables must remain package-ma
 3. Create integration, credentials references, webhook, and API access tables.
 4. Create system settings, reference data, numbering, language, and configuration history.
 
+## 9. Complete Module 09-20 Dependency Tail
+
+1. Permit tables depend on citizen/legal entity, property, building, workflow, and document tables.
+2. Technical review tables depend on permit applications, workflow stages, users, and employees.
+3. Inspection tables depend on permit/workflow and the actor identity source selected in Phase 3.
+4. GIS tables depend on confirmed CRS metadata and the PostGIS extension.
+5. Digitization tables depend on archive/document storage and organization/ward scopes.
+6. OCR tables depend on document versions and the human-review actor source.
+7. Citizen portal tables depend on citizens and users; do not duplicate package sessions.
+8. Public verification tables depend on explicitly approved permit/archive/document subjects and organization scope.
+9. Report tables depend on report definitions and the business modules they read.
+10. Audit/notification tables depend on users/citizens and the protected audit roles.
+11. Integration tables depend on external-system registrations and secret-manager references.
+12. Configuration tables depend on municipalities/organizations/wards and no live secret values.
+
 ## Rollback Rules
 
 - Package migrations roll back only package-owned tables.
 - Project migrations must drop project tables explicitly.
 - Live-data migrations and backfills require forward-fix or phased rollback procedures.
 - PostGIS migrations verify the extension and never drop it.
+
+## Actual Implementation Status
+
+- [x] Existing foundation, package, identity, organization, department, citizen, property, building, archive, document, permit, workflow, GIS, processing, public, and supporting migrations exist.
+- [x] Development PostgreSQL migration status records all implementation batches as ran.
+- [ ] A production/live migration execution has not been performed.
+- [ ] Municipal numbering and CRS seeding is pending.
+- [ ] Audit role/triggers and retention enforcement are pending.

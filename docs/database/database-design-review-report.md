@@ -18,9 +18,9 @@
 
 ## 2. Identified Inconsistencies
 
-1. `users` had bigint and UUID strategies mixed across the original migrations and package assumptions.
+1. The original design recommended bigint `users`, but actual tracked source migrations/models and package pivots are UUID-based.
 2. An organization could appear both municipal and subordinate without a clear ownership rule.
-3. `property_owners` plus relationship tables were ambiguous.
+3. `property_owners` plus relationship tables were ambiguous; municipal organizations were not separated from external legal entities.
 4. `building_property_relationships` and possible direct building/property ownership were not mutually exclusive.
 5. Archive records could be linked through direct foreign keys or relationship tables without a single rule.
 6. Polymorphic document relations were named but not assessed for referential integrity.
@@ -31,9 +31,9 @@
 
 ## 3. Corrections Made
 
-- Defined two `users` identity strategies and recommended retaining bigint IDs pending live-data and migration approval.
+- Corrected the UUID strategy: actual tracked source uses UUID users and UUID Sanctum/Spatie columns; live deployment state remains unverified.
 - Added a final municipality/organization/ward ownership model.
-- Added `ownership_parties` with explicit citizen/organization foreign keys and a database-level exactly-one-party rule.
+- Added `legal_entities` and replaced the ownership-party organization source with explicit citizen/legal_entity foreign keys and a database-level exactly-one-party rule.
 - Standardized building-property relationships through `building_property_relationships`.
 - Standardized archive-property and archive-building relationships through explicit pivots.
 - Removed the generic polymorphic document relationship and replaced it with explicit document pivot tables.
@@ -47,10 +47,10 @@
 
 - PostgreSQL remains the system of record.
 - Business entities use UUID primary keys.
-- User identity remains bigint unless a staged live-data conversion is formally approved.
+- Tracked source identity remains UUID; live bigint data is a conversion blocker requiring staged migration approval.
 - Sanctum and Spatie Permission tables remain package-managed and package-compatible.
 - Municipalities own wards and organizations. Organizations own departments and may form historical hierarchies.
-- Ownership is modeled through `ownership_parties` and historical `property_owner_relationships`.
+- Municipal `organizations` remain administrative; external owners use `legal_entities` through `ownership_parties` and historical `property_owner_relationships`.
 - Property-building and archive-property/archive-building relationships are explicit, effective-dated pivots.
 - Archive versions and original documents are append-only immutable records.
 - Document relationships use explicit foreign-key pivots.
@@ -72,8 +72,8 @@
 
 ## 6. Pending Technical Decisions
 
-1. Whether live `users` data requires Strategy A or whether Strategy B is safe.
-2. Whether existing sessions/Sanctum/Spatie data can remain on bigint user IDs.
+1. Whether the live `users` table is UUID or bigint and whether migration tracking/data exist.
+2. Whether existing sessions/Sanctum/Spatie data is UUID-compatible or requires a staged conversion.
 3. Redis endpoint, password/TLS, queue, and cache runtime verification.
 4. S3/MinIO bucket layout and credentials.
 5. Database role definitions for application, migration, audit, and backup operations.
@@ -159,10 +159,24 @@ Cross-document checks completed:
 - Soft-delete indexes refer only to entities with `deleted_at` in the index scope.
 - Spatial columns are assigned GiST indexes.
 - JSONB GIN indexes are deferred until a query requirement exists.
+- Modules 09-20 have detailed proposed table purpose, column, FK, uniqueness, index, history, delete, and authorization entries.
+- Municipal `organizations` are excluded from ownership-party sources; external `legal_entities` are explicit.
+- `migrate:status` cannot verify live migration state because no migration table was reported.
+
+## 12A. Historical and Ownership Integrity Rules
+
+- Multiple buildings may belong to a property through `building_property_relationships`; historical and current associations are separate by effective dates and flags.
+- One current/primary building relationship is a business invariant that is application-controlled unless confirmed SQL semantics support a partial unique constraint.
+- Archive-property/archive-building links use pivots with effective dates; a single archive may have neither, one, or multiple documented relationships where approved.
+- Archive versions are append-only. Original versions are immutable; processed versions are separate version records and may not replace originals.
+- Document versions are append-only and storage references/checksums preserve original integrity.
+- Ownership share validation belongs in Laravel and, when a total-is-required rule is legally confirmed, can be supported by SQL constraints or transaction checks; it is not assumed here.
+- Property/parcel relationships use effective dates and remain historical/current pivots, not direct duplicate foreign keys.
+- Historical pivots require `effective_from`, optional `effective_to`, and no overlapping-current-row condition unless the overlap rule is legally/municipally confirmed.
 
 ## 13. Approval Checklist
 
-- [ ] Approve Strategy A or Strategy B for `users`.
+- [ ] Approve UUID continuation or live bigint conversion strategy after database inspection.
 - [ ] Approve municipality/organization/ward ownership rules.
 - [ ] Approve ownership party and joint share model.
 - [ ] Approve building-property cardinality.
@@ -174,6 +188,8 @@ Cross-document checks completed:
 - [ ] Approve numbering categories and scope.
 - [ ] Approve Redis runtime and infrastructure dependencies.
 - [ ] Approve the full reviewed entity inventory before migrations.
+- [ ] Complete live UUID/bigint schema verification and data backup.
+- [ ] Confirm the municipality/legal-entity ownership rules.
 
 ## 14. Changes Made to Each Document
 

@@ -12,7 +12,7 @@
 
 ## Identity
 
-`users` (when retained as bigint):
+`users` (confirmed as UUID in tracked source):
 
 - Unique lower-normalized email.
 - Unique or scoped username, if confirmed.
@@ -40,7 +40,8 @@ Package-managed Spatie/Sanctum indexes remain package-defined.
 ## Property and Ownership
 
 - `properties`: unique `(municipality_id, ward_id, reference_number)` only when the reference is present and municipal scope is confirmed.
-- `ownership_parties`: partial unique `(citizen_id) WHERE citizen_id IS NOT NULL`, partial unique `(organization_id) WHERE organization_id IS NOT NULL`.
+- `legal_entities`: `(municipality_id, status)`, `(status, deleted_at)`; identifier indexes only after municipal identifier rules are confirmed.
+- `ownership_parties`: partial unique `(citizen_id) WHERE citizen_id IS NOT NULL`, partial unique `(legal_entity_id) WHERE legal_entity_id IS NOT NULL`.
 - `property_owner_relationships`: `(property_id, effective_to)`, `(ownership_party_id, effective_to)`, `(property_id, ownership_party_id, effective_to)`.
 - `property_parcel_relationships`: `(property_id, effective_to)`, `(land_parcel_id, effective_to)`.
 
@@ -83,6 +84,29 @@ No `active` column is assumed unless implemented in the actual table.
 - `building_spatial_references`: `(building_id, is_current)`, `(spatial_feature_id)`.
 - `land_parcel_spatial_references`: `(land_parcel_id, is_current)`, `(spatial_feature_id)`.
 - `gis_import_histories`: `(dataset_id, started_at)`, `(status, started_at)`.
+
+## Digitization, OCR, Public Verification, and Reporting
+
+- `digitization_jobs`: `(batch_id, status)`, `(status, started_at)`, `(archive_id)`, `(archive_version_id)`.
+- `digitization_source_mappings`: `(source_system, source_reference)`, `(target_entity_type, target_entity_id)`.
+- `digitization_errors`: `(job_id, occurred_at)`, `(error_code, occurred_at)`.
+- `ocr_jobs`: `(document_version_id, status)`, `(status, started_at)`.
+- `ocr_extracted_fields`: `(ocr_result_id, field_name)`, `(ocr_result_id, is_canonical)`.
+- `citizen_portal_drafts`: `(citizen_id, draft_type)`, `(expires_at)`.
+- `public_verification_tokens`: `(token_hash)`, `(subject_type, subject_id)`, `(expires_at)`, `(revoked_at)`.
+- `public_verification_access_logs`: `(token_id, accessed_at)`, `(subject_type, subject_id, accessed_at)`.
+- `report_runs`: `(report_definition_id, started_at)`, `(requested_by_user_id, started_at)`, `(status, started_at)`.
+- `report_artifacts`: `(report_run_id)`, `(expires_at)`.
+
+## Integration and Configuration
+
+- `api_access_logs`: `(api_client_id, occurred_at)`, `(request_id)`, `(occurred_at)`.
+- `webhook_deliveries`: `(endpoint_id, attempted_at)`, `(event_code, attempted_at)`, `(status, attempted_at)`.
+- `integration_sync_runs`: `(external_system_id, sync_type, started_at)`, `(status, started_at)`.
+- `numbering_configurations`: `(category, is_active)`, `(municipality_id, organization_id, ward_id)`.
+- `reference_sequences`: `(numbering_configuration_id, scope_key, reset_key)` unique.
+- `system_setting_histories`: `(setting_id, changed_at)`.
+- `localization_strings`: `(namespace, key, locale)` unique.
 
 ## Audit and Scale
 

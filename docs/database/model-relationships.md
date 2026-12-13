@@ -22,8 +22,9 @@
 ## Citizen and Ownership
 
 - `Citizen`: has many addresses, contacts, identity references, and ownership parties.
-- `Organization`: may be represented by an `OwnershipParty` for legal ownership.
-- `OwnershipParty`: belongs to one citizen or one organization. It does not use polymorphic foreign keys.
+- `LegalEntity`: may participate as an owner or applicant; is distinct from municipal `Organization`.
+- `Organization`: is municipal/administrative only and may not be assigned as an `OwnershipParty` source.
+- `OwnershipParty`: belongs to exactly one citizen or one legal entity. It does not use polymorphic foreign keys.
 - `PropertyOwnerRelationship`: belongs to property and ownership party; has share/effective dates.
 - `Property`: has many parcel relationships and many ownership relationships.
 - `LandParcel`: has many property/parcel relationships.
@@ -33,6 +34,8 @@
 - `Property`: has many `BuildingPropertyRelationship` rows.
 - `Building`: has many `BuildingPropertyRelationship` rows.
 - A building-property pivot row has `effective_from`, `effective_to`, `is_primary`, and `is_current`.
+- A property may have many buildings; the relationship pivots preserve history and no direct `property_id` is duplicated on `buildings`.
+- Exactly one current/primary relationship should be enforced by application validation plus partial PostgreSQL indexes/constraints where semantics are confirmed.
 - `Building`: has many floors, units, structures, history, spatial references, and archive relationships.
 - No direct duplicate `property_id` is required on `buildings`.
 
@@ -53,7 +56,8 @@
 
 ## Permit and Review
 
-- `BuildingPermitApplication`: belongs to citizen/applicant and property; may belong to building; has submission history and one workflow instance.
+- `BuildingPermitApplication`: belongs to property and optional building; has one or more explicit applicant relationships to either citizen or legal entity; has submission history and one workflow instance.
+- `PermitApplicantRelationship`: belongs to an application and exactly one citizen or legal entity.
 - `TechnicalReview`: belongs to an application/workflow stage and has many assignments/findings/comments/attachments.
 - `ReviewAssignment`: belongs to a technical review and a responsible user/employee.
 - `ApprovalDecision`: belongs to a process instance and accountable actor; must not be overwritten.
@@ -67,6 +71,18 @@
 - `WorkflowHistory`: append-only transition/result history.
 - Workflow action state and technical review responsibility are separate concerns.
 
+## Digitization, OCR, and Public Services
+
+- `DigitizationBatch`: has many jobs; belongs to organization/ward scope.
+- `DigitizationJob`: belongs to a batch and may create an archive and/or archive version; has source mappings and errors.
+- `DigitizationSourceMapping`: belongs to a job and maps a source reference to an explicitly allowlisted target entity.
+- `OcrJob`: belongs to one document version and has many OCR results.
+- `OcrResult`: has many extracted fields and human reviews.
+- `OcrExtractedField`: is a candidate only until human approval or a separately confirmed canonicalization rule.
+- `Citizen`: has optional portal preferences, many drafts, and many access log rows.
+- `PublicVerificationAllowlist`: has many tokens and effective-date versions.
+- `PublicVerificationToken`: belongs to an allowlist and may have many access log rows.
+
 ## GIS
 
 - `SpatialReferenceSystemMetadata`: has datasets/features that use or target it.
@@ -79,5 +95,10 @@
 - `AuditEvent`: categorizes append-only `AuditLog` rows.
 - `NotificationTemplate`: renders recipients and deliveries.
 - `ExternalSystem`: has API clients and webhooks.
+- `ApiClient`: belongs to an external system and has access logs.
 - `WebhookEndpoint`: has many deliveries.
+- `ReportDefinition`: has many report runs.
+- `ReportRun`: belongs to one requesting user and has zero or more report artifacts.
+- `NumberingConfiguration`: has many reference sequences; sequences are scoped by organization/ward/reset key.
+- `SystemSetting`: has many append-only setting history rows.
 - Public verification relationships expose allowlisted approved records only.
