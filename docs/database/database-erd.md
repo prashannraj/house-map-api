@@ -1,0 +1,124 @@
+# Logical Database ERD
+
+## Identity, Organization, and Ward
+
+```mermaid
+erDiagram
+  MUNICIPALITIES ||--|{ WARDS : contains
+  MUNICIPALITIES ||--|{ ORGANIZATIONS : owns
+  ORGANIZATION_TYPES ||--|{ ORGANIZATIONS : categorizes
+  ORGANIZATIONS ||--|{ ORGANIZATION_HIERARCHIES : child
+  ORGANIZATIONS ||--|{ ORGANIZATION_HIERARCHIES : parent
+  ORGANIZATIONS ||--|{ DEPARTMENTS : owns
+  USERS ||--o| USER_PROFILES : has
+  USERS }o--|| USER_STATUSES : has
+  USERS ||--|{ USER_STATUS_HISTORIES : has
+  USERS ||--|{ USER_ORGANIZATION_ASSIGNMENTS : assigned
+  USERS ||--|{ USER_WARD_ASSIGNMENTS : assigned
+  ORGANIZATIONS ||--|{ USER_ORGANIZATION_ASSIGNMENTS : scopes
+  WARDS ||--|{ USER_WARD_ASSIGNMENTS : scopes
+  ROLES ||--|{ MODEL_HAS_ROLES : assigns
+  USERS ||--|{ MODEL_HAS_ROLES : receives
+  ROLES ||--|{ ROLE_HAS_PERMISSIONS : grants
+  PERMISSIONS ||--|{ ROLE_HAS_PERMISSIONS : granted
+```
+
+## Citizen and Ownership
+
+```mermaid
+erDiagram
+  CITIZENS ||--o| OWNERSHIP_PARTIES : owns
+  ORGANIZATIONS ||--o| OWNERSHIP_PARTIES : owns
+  OWNERSHIP_PARTIES ||--|{ PROPERTY_OWNER_RELATIONSHIPS : participates
+  PROPERTIES ||--|{ PROPERTY_OWNER_RELATIONSHIPS : has
+  PROPERTIES ||--|{ PROPERTY_PARCEL_RELATIONSHIPS : includes
+  LAND_PARCELS ||--|{ PROPERTY_PARCEL_RELATIONSHIPS : belongs
+```
+
+An ownership party has exactly one of `citizen_id` or `organization_id`. The relationship entity carries effective dates and ownership share.
+
+## Property, Building, and Archive
+
+```mermaid
+erDiagram
+  PROPERTIES ||--|{ BUILDING_PROPERTY_RELATIONSHIPS : contains
+  BUILDINGS ||--|{ BUILDING_PROPERTY_RELATIONSHIPS : relates
+  BUILDINGS ||--|{ BUILDING_FLOORS : contains
+  BUILDINGS ||--|{ BUILDING_UNITS : contains
+  HOUSE_MAP_ARCHIVES ||--|{ ARCHIVE_VERSIONS : has
+  HOUSE_MAP_ARCHIVES ||--|{ ARCHIVE_REFERENCES : has
+  HOUSE_MAP_ARCHIVES ||--|{ ARCHIVE_PROPERTY_RELATIONSHIPS : relates
+  PROPERTIES ||--|{ ARCHIVE_PROPERTY_RELATIONSHIPS : has
+  HOUSE_MAP_ARCHIVES ||--|{ ARCHIVE_BUILDING_RELATIONSHIPS : relates
+  BUILDINGS ||--|{ ARCHIVE_BUILDING_RELATIONSHIPS : has
+```
+
+The building-property and archive-property/archive-building relationships are historical pivots. Direct property/building foreign keys are not duplicated on their archive roots.
+
+## Document Relationships
+
+```mermaid
+erDiagram
+  DOCUMENTS ||--|{ DOCUMENT_VERSIONS : has
+  DOCUMENT_VERSIONS ||--|| DOCUMENT_STORAGE_REFERENCES : stored_as
+  DOCUMENT_VERSIONS ||--|{ DOCUMENT_CHECKSUMS : has
+  HOUSE_MAP_ARCHIVES ||--|{ ARCHIVE_DOCUMENT_REFERENCES : references
+  DOCUMENTS ||--|{ ARCHIVE_DOCUMENT_REFERENCES : references
+  PROPERTIES ||--|{ PROPERTY_DOCUMENT_REFERENCES : references
+  DOCUMENTS ||--|{ PROPERTY_DOCUMENT_REFERENCES : references
+  BUILDINGS ||--|{ BUILDING_DOCUMENT_REFERENCES : references
+  DOCUMENTS ||--|{ BUILDING_DOCUMENT_REFERENCES : references
+  CITIZENS ||--|{ CITIZEN_DOCUMENT_REFERENCES : references
+  DOCUMENTS ||--|{ CITIZEN_DOCUMENT_REFERENCES : references
+  BUILDING_PERMIT_APPLICATIONS ||--|{ PERMIT_DOCUMENT_REFERENCES : references
+  DOCUMENTS ||--|{ PERMIT_DOCUMENT_REFERENCES : references
+  TECHNICAL_REVIEWS ||--|{ REVIEW_ATTACHMENT_REFERENCES : has
+  DOCUMENTS ||--|{ REVIEW_ATTACHMENT_REFERENCES : has
+```
+
+## Permit, Review, and Workflow
+
+```mermaid
+erDiagram
+  CITIZENS ||--|{ BUILDING_PERMIT_APPLICATIONS : submits
+  PROPERTIES ||--|{ BUILDING_PERMIT_APPLICATIONS : concerns
+  BUILDINGS o|--o{ BUILDING_PERMIT_APPLICATIONS : concerns
+  BUILDING_PERMIT_APPLICATIONS ||--|{ PERMIT_SUBMISSION_HISTORIES : records
+  BUILDING_PERMIT_APPLICATIONS ||--|{ PERMIT_DECISIONS : decides
+  BUILDING_PERMIT_APPLICATIONS ||--|{ TECHNICAL_REVIEWS : reviewed
+  TECHNICAL_REVIEWS ||--|{ REVIEW_ASSIGNMENTS : assigned
+  USERS ||--|{ REVIEW_ASSIGNMENTS : acts_as
+  APPROVAL_DECISIONS ||--|{ APPROVAL_HISTORIES : records
+  WORKFLOW_DEFINITIONS ||--|{ WORKFLOW_STAGES : defines
+  WORKFLOW_STAGES ||--|{ WORKFLOW_TRANSITIONS : from
+  WORKFLOW_STAGES ||--|{ WORKFLOW_TRANSITIONS : to
+  WORKFLOW_INSTANCES ||--|{ WORKFLOW_ACTIONS : executes
+  WORKFLOW_INSTANCES ||--|{ WORKFLOW_HISTORIES : records
+```
+
+## GIS
+
+```mermaid
+erDiagram
+  GIS_DATASETS ||--|{ GIS_IMPORT_HISTORIES : imported_by
+  GIS_DATASETS }o--|| SPATIAL_REFERENCE_SYSTEM_METADATA : source_crs
+  SPATIAL_FEATURES }o--|| SPATIAL_REFERENCE_SYSTEM_METADATA : source_crs
+  SPATIAL_FEATURES }o--o| SPATIAL_REFERENCE_SYSTEM_METADATA : target_crs
+  PROPERTIES ||--o{ PROPERTY_SPATIAL_REFERENCES : has
+  LAND_PARCELS ||--o{ LAND_PARCEL_SPATIAL_REFERENCES : has
+  BUILDINGS ||--o{ BUILDING_SPATIAL_REFERENCES : has
+```
+
+## Audit and Supporting Services
+
+```mermaid
+erDiagram
+  AUDIT_EVENTS ||--|{ AUDIT_LOGS : categorizes
+  USERS o|--o{ AUDIT_LOGS : acts
+  NOTIFICATION_TEMPLATES ||--|{ NOTIFICATION_RECIPIENTS : renders
+  NOTIFICATION_RECIPIENTS ||--|{ NOTIFICATION_DELIVERIES : sends
+  EXTERNAL_SYSTEMS ||--|{ API_CLIENTS : has
+  API_CLIENTS ||--|{ API_ACCESS_LOGS : generates
+  EXTERNAL_SYSTEMS ||--|{ WEBHOOK_ENDPOINTS : has
+  WEBHOOK_ENDPOINTS ||--|{ WEBHOOK_DELIVERIES : delivers
+```
