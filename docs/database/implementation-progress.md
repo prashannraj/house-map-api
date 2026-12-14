@@ -136,6 +136,27 @@ Documentation:
 
 ## Next Recommended Phase
 
+### Authentication & RBAC Addendum
+
+Status: **Authentication, lifecycle, RBAC, scope, and test foundations implemented**
+
+- Added `HasApiTokens` to the User model.
+- Added bearer-token login, logout, current-user, password-change, forgot-password, and reset-password APIs under `/api/v1/auth`.
+- Preserved existing `/api/*` routes for backward compatibility.
+- Added named login and password-recovery rate limiters.
+- Added suspended status seeding as an additive data migration.
+- Added login-activity insertion and bearer-token revocation behavior.
+- Added focused authentication and authorization feature tests; authentication and authorization suites pass.
+- Added lifecycle administrative APIs, role/permission management, user organization/ward assignments, account-status middleware, and centralized municipality/organization/ward scopes.
+- Added property and citizen policies plus scoped property, parcel, citizen, building, and archive list/detail access.
+- Added OpenAPI and Next.js integration documentation.
+- Remaining work is production migration execution, complete module-by-module policy coverage, PostgreSQL append-only verification, and frontend implementation.
+
+Migration status caveat:
+
+- The new suspended-status migration has not been applied to the shared development PostgreSQL database until the target database and migration plan are explicitly approved.
+- Existing permission and foundation migration batches remain pending in the live migration status output.
+
 Complete one model module at a time, starting with Module 04 Citizen and Module 05 Property/Land Parcel. For each module:
 
 1. Replace placeholders with exact documented relationships.

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Modules\Building\Http;
 
 use App\Http\Controllers\Controller;
 use App\Models\Modules\Building\Models\Building;
+use App\Services\AuthorizationScope;
 use Illuminate\Http\Request;
 
 class BuildingController extends Controller
@@ -11,9 +12,11 @@ class BuildingController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request, AuthorizationScope $scope)
     {
-        return response()->json(Building::query()->with(['propertyRelationships', 'floors', 'units'])->paginate(25));
+        $query = $scope->scopeBuilding(Building::query()->with(['propertyRelationships', 'floors', 'units']), $request->user());
+
+        return response()->json($query->paginate(25));
     }
 
     /**
@@ -36,6 +39,10 @@ class BuildingController extends Controller
      */
     public function show(Building $building)
     {
+        $scope = app(AuthorizationScope::class);
+        $query = $scope->scopeBuilding(Building::query()->whereKey($building->getKey()), request()->user());
+        abort_unless($query->exists(), 404);
+
         return response()->json($building->load(['propertyRelationships', 'floors', 'units', 'historicalRecords']));
     }
 

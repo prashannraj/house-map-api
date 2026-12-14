@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Modules\Property\Http;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Modules\Property\Http\LandParcelResource;
 use App\Models\Modules\Property\Models\LandParcel;
+use App\Services\AuthorizationScope;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -14,10 +15,12 @@ class LandParcelController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(): AnonymousResourceCollection
+    public function index(Request $request, AuthorizationScope $scope): AnonymousResourceCollection
     {
+        $query = $scope->scopeLandParcel(LandParcel::query()->with(['municipality', 'ward']), $request->user());
+
         return LandParcelResource::collection(
-            LandParcel::query()->with(['municipality', 'ward'])->paginate(25)
+            $query->paginate(25)
         );
     }
 
@@ -42,6 +45,10 @@ class LandParcelController extends Controller
      */
     public function show(LandParcel $landParcel): LandParcelResource
     {
+        $scope = app(AuthorizationScope::class);
+        $query = $scope->scopeLandParcel(LandParcel::query()->whereKey($landParcel->getKey()), request()->user());
+        abort_unless($query->exists(), 404);
+
         return LandParcelResource::make($landParcel->load(['municipality', 'ward', 'propertyRelationships']));
     }
 
