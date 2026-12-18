@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class AuditLogger
@@ -18,6 +19,10 @@ class AuditLogger
         ?array $metadata = null,
         ?string $ipAddress = null,
     ): void {
+        if (! Schema::hasTable('audit_logs')) {
+            return;
+        }
+
         DB::table('audit_logs')->insert([
             'id' => (string) Str::uuid7(),
             'audit_event_id' => null,

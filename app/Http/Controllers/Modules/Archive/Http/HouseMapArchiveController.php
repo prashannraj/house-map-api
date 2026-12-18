@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Modules\Archive\Http;
 
 use App\Http\Controllers\Controller;
 use App\Models\Modules\Archive\Models\HouseMapArchive;
+use App\Models\Modules\Organization\Models\Organization;
+use App\Services\AuthorizationScope;
 use Illuminate\Http\Request;
 
 class HouseMapArchiveController extends Controller
@@ -11,9 +13,11 @@ class HouseMapArchiveController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request, AuthorizationScope $scope)
     {
-        return response()->json(HouseMapArchive::query()->with(['versions', 'propertyRelationships', 'buildingRelationships'])->paginate(25));
+        $query = $scope->scopeArchive(HouseMapArchive::query()->with(['versions', 'propertyRelationships', 'buildingRelationships']), $request->user());
+
+        return response()->json($query->paginate(25));
     }
 
     /**
@@ -21,6 +25,16 @@ class HouseMapArchiveController extends Controller
      */
     public function store(Request $request)
     {
+        $scope = app(AuthorizationScope::class);
+        $organizationId = $request->string('organization_id')->toString();
+        $organization = Organization::query()->find($organizationId);
+        abort_unless($organization !== null, 422, 'Organization is invalid.');
+        abort_unless($scope->canAccessContext(
+            $request->user(),
+            $organization->municipality_id,
+            $organizationId,
+            $request->filled('ward_id') ? $request->string('ward_id')->toString() : null,
+        ), 403);
         $archive = HouseMapArchive::create($request->validate([
             'organization_id' => ['required', 'uuid', 'exists:organizations,id'],
             'ward_id' => ['nullable', 'uuid', 'exists:wards,id'],

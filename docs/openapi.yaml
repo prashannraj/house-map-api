@@ -1,0 +1,496 @@
+openapi: 3.1.0
+info:
+  title: Janakpur House Map API
+  version: 1.0.0
+  description: |
+    Canonical application API base path: `/api/v1`.
+    Legacy unversioned application route aliases are not retained.
+servers:
+  - url: /api/v1
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    ValidationError:
+      type: object
+      required: [message, errors]
+      properties:
+        message:
+          type: string
+        errors:
+          type: object
+    UserAccess:
+      type: object
+      properties:
+        roles:
+          type: array
+          items:
+            type: string
+        permissions:
+          type: array
+          items:
+            type: string
+security:
+  - bearerAuth: []
+paths:
+  /auth/login:
+    post:
+      tags: [Authentication]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Login successful
+        '401':
+          description: Invalid credentials
+        '403':
+          description: Account is not active
+        '422':
+          description: Validation error
+        '429':
+          description: Login rate limit exceeded
+  /auth/logout:
+    post:
+      tags: [Authentication]
+      responses:
+        '200':
+          description: Current token revoked
+        '401':
+          description: Bearer token missing or invalid
+  /auth/me:
+    get:
+      tags: [Authentication]
+      responses:
+        '200':
+          description: Current authenticated user
+        '401':
+          description: Bearer token missing or invalid
+        '403':
+          description: Account status is not active
+  /auth/change-password:
+    post:
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [current_password, password, password_confirmation]
+              properties:
+                current_password:
+                  type: string
+                password:
+                  type: string
+                  minLength: 12
+                password_confirmation:
+                  type: string
+      responses:
+        '200':
+          description: Password changed and existing tokens revoked
+        '401':
+          description: Authentication required
+        '422':
+          description: Incorrect current password or validation error
+  /auth/forgot-password:
+    post:
+      tags: [Authentication]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+      responses:
+        '200':
+          description: Non-disclosing password-reset response
+        '429':
+          description: Password recovery rate limit exceeded
+  /auth/reset-password:
+    post:
+      tags: [Authentication]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, token, password, password_confirmation]
+              properties:
+                email:
+                  type: string
+                  format: email
+                token:
+                  type: string
+                password:
+                  type: string
+                  minLength: 12
+                password_confirmation:
+                  type: string
+      responses:
+        '200':
+          description: Password reset successful
+        '422':
+          description: Invalid or expired token
+  /users/{user}/activate:
+    post:
+      tags: [User Lifecycle]
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: User activated
+        '403':
+          description: Unauthorized lifecycle change
+        '422':
+          description: Requested status is unavailable
+  /users/{user}/deactivate:
+    post:
+      tags: [User Lifecycle]
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: User deactivated }
+        '403': { description: Unauthorized lifecycle change }
+  /users/{user}/suspend:
+    post:
+      tags: [User Lifecycle]
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: User suspended }
+        '403': { description: Unauthorized lifecycle change }
+  /users/{user}/lock:
+    post:
+      tags: [User Lifecycle]
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: User locked }
+        '403': { description: Unauthorized lifecycle change }
+  /users/{user}/unlock:
+    post:
+      tags: [User Lifecycle]
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: User unlocked }
+        '403': { description: Unauthorized lifecycle change }
+  /roles:
+    get:
+      tags: [RBAC]
+      responses:
+        '200':
+          description: Role catalogue
+        '403':
+          description: Insufficient role-management permission
+  /permissions:
+    get:
+      tags: [RBAC]
+      responses:
+        '200':
+          description: Permission catalogue
+        '403':
+          description: Insufficient permission-management permission
+  /users/{user}/roles:
+    post:
+      tags: [RBAC]
+      parameters:
+        - name: user
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [roles]
+              properties:
+                roles:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '200': { description: Roles assigned }
+        '403': { description: Unauthorized role assignment }
+  /roles/{role}/permissions:
+    post:
+      tags: [RBAC]
+      parameters:
+        - name: role
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [permissions]
+              properties:
+                permissions:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '200': { description: Permissions assigned }
+        '403': { description: Unauthorized permission assignment }
+  /public-verification/verify:
+    post:
+      tags: [Public Verification]
+      security: []
+      responses:
+        '200':
+          description: Verification result
+        '422':
+          description: Validation error
+  /archives:
+    get:
+      tags: [Archive]
+      responses:
+        '200': { description: Archive records }
+        '401': { description: Bearer token missing or invalid }
+    post:
+      tags: [Archive]
+      responses:
+        '200': { description: Archive record created }
+        '401': { description: Bearer token missing or invalid }
+        '422': { description: Validation error }
+  /buildings:
+    get:
+      tags: [Building]
+      responses:
+        '200': { description: Building records }
+        '401': { description: Bearer token missing or invalid }
+    post:
+      tags: [Building]
+      responses:
+        '200': { description: Building record created }
+        '401': { description: Bearer token missing or invalid }
+        '422': { description: Validation error }
+  /citizens:
+    get:
+      tags: [Citizen]
+      responses:
+        '200': { description: Citizen records }
+        '401': { description: Bearer token missing or invalid }
+    post:
+      tags: [Citizen]
+      responses:
+        '200': { description: Citizen record created }
+        '401': { description: Bearer token missing or invalid }
+        '422': { description: Validation error }
+  /citizens/{citizen}:
+    parameters:
+      - name: citizen
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Citizen]
+      responses:
+        '200': { description: Citizen record }
+        '401': { description: Bearer token missing or invalid }
+    put:
+      tags: [Citizen]
+      responses:
+        '200': { description: Citizen record updated }
+        '401': { description: Bearer token missing or invalid }
+        '422': { description: Validation error }
+    patch:
+      tags: [Citizen]
+      responses:
+        '200': { description: Citizen record updated }
+        '401': { description: Bearer token missing or invalid }
+        '422': { description: Validation error }
+    delete:
+      tags: [Citizen]
+      responses:
+        '200': { description: Citizen record deleted }
+        '401': { description: Bearer token missing or invalid }
+  /documents:
+    get:
+      tags: [Document]
+      responses:
+        '200': { description: Document records }
+        '401': { description: Bearer token missing or invalid }
+  /land-parcels:
+    get:
+      tags: [Land Parcel]
+      responses:
+        '200': { description: Land parcel records }
+        '401': { description: Bearer token missing or invalid }
+    post:
+      tags: [Land Parcel]
+      responses:
+        '200': { description: Land parcel record created }
+        '401': { description: Bearer token missing or invalid }
+        '422': { description: Validation error }
+  /land-parcels/{land_parcel}:
+    parameters:
+      - name: land_parcel
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Land Parcel]
+      responses:
+        '200': { description: Land parcel record }
+        '401': { description: Bearer token missing or invalid }
+    put:
+      tags: [Land Parcel]
+      responses:
+        '200': { description: Land parcel record updated }
+        '401': { description: Bearer token missing or invalid }
+        '422': { description: Validation error }
+    patch:
+      tags: [Land Parcel]
+      responses:
+        '200': { description: Land parcel record updated }
+        '401': { description: Bearer token missing or invalid }
+        '422': { description: Validation error }
+    delete:
+      tags: [Land Parcel]
+      responses:
+        '200': { description: Land parcel record deleted }
+        '401': { description: Bearer token missing or invalid }
+  /permits:
+    get:
+      tags: [Permit]
+      responses:
+        '200': { description: Permit records }
+        '401': { description: Bearer token missing or invalid }
+  /properties:
+    get:
+      tags: [Property]
+      responses:
+        '200': { description: Property records }
+        '401': { description: Bearer token missing or invalid }
+        '403': { description: Insufficient property-view permission }
+    post:
+      tags: [Property]
+      responses:
+        '200': { description: Property record created }
+        '401': { description: Bearer token missing or invalid }
+        '422': { description: Validation error }
+  /properties/{property}:
+    parameters:
+      - name: property
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Property]
+      responses:
+        '200': { description: Property record }
+        '401': { description: Bearer token missing or invalid }
+    put:
+      tags: [Property]
+      responses:
+        '200': { description: Property record updated }
+        '401': { description: Bearer token missing or invalid }
+        '422': { description: Validation error }
+    patch:
+      tags: [Property]
+      responses:
+        '200': { description: Property record updated }
+        '401': { description: Bearer token missing or invalid }
+        '422': { description: Validation error }
+    delete:
+      tags: [Property]
+      responses:
+        '200': { description: Property record deleted }
+        '401': { description: Bearer token missing or invalid }
+  /spatial-features:
+    get:
+      tags: [GIS]
+      responses:
+        '200': { description: Spatial feature records }
+        '401': { description: Bearer token missing or invalid }
+  /system-settings:
+    get:
+      tags: [System Configuration]
+      responses:
+        '200': { description: System setting records }
+        '401': { description: Bearer token missing or invalid }
+    post:
+      tags: [System Configuration]
+      responses:
+        '200': { description: System setting record created }
+        '401': { description: Bearer token missing or invalid }
+        '422': { description: Validation error }
+  /system-settings/{system_setting}:
+    parameters:
+      - name: system_setting
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [System Configuration]
+      responses:
+        '200': { description: System setting record }
+        '401': { description: Bearer token missing or invalid }
+    put:
+      tags: [System Configuration]
+      responses:
+        '200': { description: System setting record updated }
+        '401': { description: Bearer token missing or invalid }
+        '422': { description: Validation error }
+    patch:
+      tags: [System Configuration]
+      responses:
+        '200': { description: System setting record updated }
+        '401': { description: Bearer token missing or invalid }
+        '422': { description: Validation error }
+    delete:
+      tags: [System Configuration]
+      responses:
+        '200': { description: System setting record deleted }
+        '401': { description: Bearer token missing or invalid }
+  /workflows:
+    get:
+      tags: [Workflow]
+      responses:
+        '200': { description: Workflow records }
+        '401': { description: Bearer token missing or invalid }

@@ -11,9 +11,11 @@ class LoginActivity extends Model
 {
     use HasUuids;
 
+    protected $table = 'login_activity';
+
     public $timestamps = false;
 
-    protected $fillable = ['user_id', 'email', 'successful', 'failure_reason', 'ip_address', 'user_agent', 'session_id', 'occurred_at'];
+    protected $fillable = ['user_id', 'email', 'successful', 'failure_reason', 'ip_address', 'user_agent', 'session_id', 'occurred_at', 'created_at'];
 
     protected function casts(): array
     {

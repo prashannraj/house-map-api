@@ -5,7 +5,7 @@
 | Route | Method | Implementation | Status |
 |---|---|---|---|
 | `/` | GET | Closure returns welcome view | MATCH |
-| `/api/user` | GET | Closure returns authenticated user | Match only for base Sanctum capability |
+| `/api/v1/user` | GET | Closure returns authenticated user | Canonical Sanctum capability route |
 | Sanctum CSRF cookie | GET | Package route | MATCH |
 | Storage routes | GET/PUT | Package routes | MATCH |
 | `_boost/browser-logs` | POST | Laravel Boost package route | MATCH |

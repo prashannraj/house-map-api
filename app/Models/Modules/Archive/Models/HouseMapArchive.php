@@ -3,12 +3,19 @@
 namespace App\Models\Modules\Archive\Models;
 
 use App\Models\BaseUuidModel;
+use App\Models\Modules\Organization\Models\Organization;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class HouseMapArchive extends BaseUuidModel
 {
     use SoftDeletes;
+
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class);
+    }
 
     public function registrations(): HasMany
     {
