@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\App;
 
 class DatabaseSeeder extends Seeder
 {
@@ -15,11 +16,20 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(IdentityAuthorizationSeeder::class);
+        // Production-safe baseline seeding (roles, permissions)
+        $this->call(RolePermissionSeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // Development-only test data - ONLY runs in local/testing environments
+        if (App::environment(['local', 'testing'])) {
+            $this->call(DevelopmentUserSeeder::class);
+        }
+
+        // Legacy test user (only in local)
+        if (App::environment('local')) {
+            User::factory()->create([
+                'name' => 'Test User',
+                'email' => 'test@example.com',
+            ]);
+        }
     }
 }
