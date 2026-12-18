@@ -139,7 +139,7 @@ class AuthorizationFoundationTest extends TestCase
         ]);
         Sanctum::actingAs($wardUser);
 
-        $response = $this->getJson("/api/properties/{$otherProperty->id}");
+        $response = $this->getJson("/api/v1/properties/{$otherProperty->id}");
 
         $response->assertStatus(403);
     }
@@ -169,12 +169,60 @@ class AuthorizationFoundationTest extends TestCase
         ]);
         Sanctum::actingAs($wardUser);
 
-        $response = $this->getJson('/api/properties');
+        $response = $this->getJson('/api/v1/properties');
 
-        $response->assertOk();
+        $response->assertOk()
+            ->assertJsonStructure([
+                'data' => [['id', 'municipality_id', 'organization_id', 'ward_id']],
+                'links' => ['first', 'last', 'prev', 'next'],
+                'meta' => ['current_page', 'per_page', 'total'],
+            ])
+            ->assertJsonPath('meta.per_page', 25);
         $data = $response->json('data');
         $this->assertContains($visible->id, array_column($data, 'id'));
         $this->assertNotContains($hidden->id, array_column($data, 'id'));
+    }
+
+    public function test_municipal_administrator_can_list_properties_across_assigned_municipality_wards(): void
+    {
+        [$municipality, $organization, $assignedWard] = $this->createMunicipalityContext('M9');
+        $otherWard = Ward::query()->create([
+            'municipality_id' => $municipality->id,
+            'ward_number' => 2,
+            'code' => 'WARD-M9-2',
+            'name_en' => 'Ward M9-2',
+            'name_ne' => 'वडा M9-2',
+            'status' => 'active',
+        ]);
+        $admin = User::factory()->create();
+        $admin->assignRole('Municipal Administrator');
+        $this->assignWard($admin, $assignedWard);
+        $property = Property::query()->create([
+            'municipality_id' => $municipality->id,
+            'organization_id' => $organization->id,
+            'ward_id' => $otherWard->id,
+            'reference_number' => 'PROP-M9-002',
+            'status' => 'active',
+        ]);
+        Sanctum::actingAs($admin);
+
+        $response = $this->getJson('/api/v1/properties');
+
+        $response->assertOk();
+        $this->assertContains($property->id, array_column($response->json('data'), 'id'));
+    }
+
+    public function test_assigned_user_without_property_permission_cannot_list_properties(): void
+    {
+        [, , $ward] = $this->createMunicipalityContext('M8');
+        $user = User::factory()->create();
+        $user->assignRole('Citizen');
+        $this->assignWard($user, $ward);
+        Sanctum::actingAs($user);
+
+        $response = $this->getJson('/api/v1/properties');
+
+        $response->assertForbidden();
     }
 
     /**

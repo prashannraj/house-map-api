@@ -18,11 +18,11 @@ use App\Http\Controllers\Modules\Workflow\Http\WorkflowController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
-
 Route::prefix('v1')->group(function (): void {
+    Route::get('/user', function (Request $request) {
+        return $request->user();
+    })->middleware('auth:sanctum');
+
     Route::prefix('auth')->group(function (): void {
         Route::post('login', [AuthenticationController::class, 'login'])
             ->middleware('throttle:login');
@@ -56,21 +56,21 @@ Route::prefix('v1')->group(function (): void {
         Route::get('users/{user}/ward-assignments', [UserAssignmentController::class, 'wardAssignments']);
         Route::post('users/{user}/ward-assignments', [UserAssignmentController::class, 'assignWard']);
     });
-});
 
-Route::post('/public-verification/verify', [PublicVerificationController::class, 'verify']);
+    Route::post('public-verification/verify', [PublicVerificationController::class, 'verify']);
 
-Route::middleware(['auth:sanctum', 'account.status'])->group(function (): void {
-    Route::apiResource('citizens', CitizenController::class);
-    Route::apiResource('properties', PropertyController::class);
-    Route::apiResource('land-parcels', LandParcelController::class);
-    Route::apiResource('system-settings', SystemSettingController::class);
-    Route::get('buildings', [BuildingController::class, 'index']);
-    Route::post('buildings', [BuildingController::class, 'store']);
-    Route::get('archives', [HouseMapArchiveController::class, 'index']);
-    Route::post('archives', [HouseMapArchiveController::class, 'store']);
-    Route::get('documents', [DocumentController::class, 'index']);
-    Route::get('permits', [BuildingPermitApplicationController::class, 'index']);
-    Route::get('workflows', [WorkflowController::class, 'index']);
-    Route::get('spatial-features', [SpatialFeatureController::class, 'index']);
+    Route::middleware(['auth:sanctum', 'account.status'])->group(function (): void {
+        Route::apiResource('citizens', CitizenController::class);
+        Route::apiResource('properties', PropertyController::class);
+        Route::apiResource('land-parcels', LandParcelController::class);
+        Route::apiResource('system-settings', SystemSettingController::class);
+        Route::get('buildings', [BuildingController::class, 'index']);
+        Route::post('buildings', [BuildingController::class, 'store']);
+        Route::get('archives', [HouseMapArchiveController::class, 'index']);
+        Route::post('archives', [HouseMapArchiveController::class, 'store']);
+        Route::get('documents', [DocumentController::class, 'index']);
+        Route::get('permits', [BuildingPermitApplicationController::class, 'index']);
+        Route::get('workflows', [WorkflowController::class, 'index']);
+        Route::get('spatial-features', [SpatialFeatureController::class, 'index']);
+    });
 });

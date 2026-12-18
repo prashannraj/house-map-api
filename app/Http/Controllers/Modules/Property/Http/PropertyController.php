@@ -20,6 +20,8 @@ class PropertyController extends Controller
      */
     public function index(Request $request, AuthorizationScope $scope): AnonymousResourceCollection
     {
+        Gate::authorize('viewAny', Property::class);
+
         $properties = $scope->scopeProperty(Property::query()->with(['municipality', 'organization', 'ward']), $request->user())->paginate(25);
 
         return PropertyResource::collection($properties);

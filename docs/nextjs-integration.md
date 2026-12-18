@@ -10,6 +10,16 @@ Use bearer tokens for the existing API contract. Store the access token in an HT
 
 The API does not currently enable Sanctum SPA stateful cookie authentication.
 
+## API Base URL
+
+Configure the frontend backend API base URL in `.env.local` as:
+
+```dotenv
+NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000/api/v1
+```
+
+Build endpoint paths relative to this base URL. For example, `GET /archives` resolves to `http://127.0.0.1:8000/api/v1/archives`.
+
 ## Login Flow
 
 1. Submit email and password to `POST /api/v1/auth/login`.

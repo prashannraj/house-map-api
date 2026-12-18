@@ -142,7 +142,7 @@ Status: **Authentication, lifecycle, RBAC, scope, and test foundations implement
 
 - Added `HasApiTokens` to the User model.
 - Added bearer-token login, logout, current-user, password-change, forgot-password, and reset-password APIs under `/api/v1/auth`.
-- Preserved existing `/api/*` routes for backward compatibility.
+- Migrated application API routes to the canonical `/api/v1/*` prefix. No unversioned application API aliases are retained.
 - Added named login and password-recovery rate limiters.
 - Added suspended status seeding as an additive data migration.
 - Added login-activity insertion and bearer-token revocation behavior.

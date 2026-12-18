@@ -6,7 +6,7 @@ Phase 1 is implemented and covered by focused feature tests.
 
 ## Authentication Mode
 
-The API uses Laravel Sanctum bearer tokens. Existing `/api/*` routes remain backward-compatible. New authentication endpoints are available under `/api/v1/auth`.
+The API uses Laravel Sanctum bearer tokens. All application API endpoints are canonical under `/api/v1`; authentication endpoints are under `/api/v1/auth`. No unversioned application API aliases are retained.
 
 ## Endpoints
 
